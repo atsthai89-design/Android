@@ -26,6 +26,7 @@ import com.squareup.anvil.annotations.ContributesBinding
 import dagger.Lazy
 import dagger.SingleInstanceIn
 import kotlinx.coroutines.withContext
+import logcat.logcat
 import org.json.JSONObject
 import java.io.File
 import javax.inject.Inject
@@ -47,6 +48,7 @@ class RealDuckAiChatStore @Inject constructor(
 
     override suspend fun deleteChat(chatId: String): Boolean =
         withContext(dispatchers.io()) {
+            logcat { "DuckAI: RealDuckAiChatStore.deleteChat($chatId)" }
             val entity = chatsDao.getById(chatId) ?: return@withContext false
             val fileRefs = runCatching {
                 val json = JSONObject(entity.data)
