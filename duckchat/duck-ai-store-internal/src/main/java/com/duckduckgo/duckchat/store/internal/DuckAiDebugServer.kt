@@ -195,6 +195,12 @@ class RealDuckAiDebugServer @Inject constructor(
                         jsonResponse(obj.toString())
                     }
 
+                    uri.startsWith("/debug/migration/") && method == Method.POST -> {
+                        val key = uri.removePrefix("/debug/migration/")
+                        if (key.isNotBlank()) migrationPrefs.markMigrationDone(key)
+                        jsonResponse("""{"ok":true}""")
+                    }
+
                     uri.startsWith("/debug/migration/") && method == Method.DELETE -> {
                         val key = uri.removePrefix("/debug/migration/")
                         if (key.isNotBlank()) migrationPrefs.reset(key)
@@ -393,9 +399,15 @@ class RealDuckAiDebugServer @Inject constructor(
                     const done = obj[k] === true;
                     return '<span class="status ' + (done ? 'done' : 'not-done') + '" style="margin-right:8px">' +
                       (done ? '✅' : '❌') + ' ' + k + '</span>' +
+                      (!done ? '<button class="add" style="font-size:11px;padding:3px 8px;margin-right:4px" onclick="markMigrationDone(\'' + k + '\')">Mark Done</button>' : '') +
                       '<button class="del" style="font-size:11px;padding:3px 8px;margin-right:12px" onclick="resetMigrationKey(\'' + k + '\')">Reset</button>';
                   });
                   document.getElementById('migrationStatus').innerHTML = rows.join('');
+                }
+
+                async function markMigrationDone(key) {
+                  await fetch('/debug/migration/' + encodeURIComponent(key), { method: 'POST' });
+                  loadMigration();
                 }
 
                 async function resetMigrationKey(key) {
